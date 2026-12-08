@@ -76,3 +76,24 @@ npm run build
 ## 工作台使用
 
 移动入口 /desk/index.html。使用 HTTPS 或 localhost 首次在线打开。草稿存于 localStorage，确认的日志存于 IndexedDB。支持定位、离线重开及 JSON 导出，数据按设备及站点保留。
+
+## 通报录音续交流程（208 场景）
+
+手机现场按「通报号」送出文字风险结论后，可补交短复核录音；锁屏、换班与同一段录音再次续交都有明确的找回与交接链路：
+
+- 值班台入口：左侧导航「录音续交」（`/recording`），或在「值班安排」页顶部点击「打开录音续交回执（208）」（自动带 `notice=208&receipt=LY-208-01`）。
+- 手机端入口：`/desk/index.html` 的「通报录音续交」区段，支持选择音频文件、麦克风录音、按通报号回读文字结论、续交同一段录音；录音二进制存 IndexedDB（`field-audio-v1` / `audioReceipts`），文字观察仍存 `field-notebook-v1` / `observations`。
+- 文字观察与音频回执**分别持久化**在 localStorage 的不同键：
+  - `flood-control-patrol:text-observations`（按通报号的文字核查结论）
+  - `flood-control-patrol:audio-receipts`（录音续交回执元数据）
+  - `flood-control-patrol:duty-works`（值班领取的复勘工作与实际经办人）
+  - `flood-control-patrol:handover-confirmations`（值班确认台账）
+  页面 `visibilitychange` / `pageshow` / 重新进入时重新读取，仍未交回的材料在「与值班办理实际接收对账」面板列出。
+- 业务规则集中在纯函数领域层 `frontend/src/domain/recording.ts`（兼容入口 `audio.ts`、`handover.ts`、`continuation.ts`、`bulletin.ts`），服务门面为 `frontend/src/api/recording-service.ts`，存储工厂为 `frontend/src/data/recording-store.ts`；手机静态页同口径镜像在 `frontend/public/desk/recording.js`。
+- 关键口径：
+  - 原文字核查始终按原通报号（`208` / `通报208` / `TB-208` 均归一为 `208`）回读；音频补证只挂接回执，**不改写原文字结论**。
+  - 同一段真录音（相同音频指纹，或相同原接收编号）重传**沿用原接收编号** `LY-208-01`，只追加「再次续交」事件与次数，不新增回执。
+  - 种子含一段 16 秒完整复核录音 `LY-208-01` 与旧手机锁屏中断的 6 秒未录完片段 `LY-208-02`；未录完片段不能作为当前补证，也不能参与下一轮正式复勘签字。
+  - 值班核对后二选一提交确认：① `supplement-current` 完整音频作为 208 当前复核补证；② `forward-next-resurvey` 转工作 `ZB-208-FK-01`（下一轮单独复勘，实际经办人周凯），提交后须由该经办人用完整录音签收；非经办人或片段签收均被拒绝。
+- 回归测试：`cd frontend && npm test`（vitest，含 `tests/recording.test.ts`、`tests/desk-recording.test.ts`、`tests/ssr-render.test.ts` 与原有 `business.test.ts`）。页面上「重置 208 场景」可把四份存储恢复为题目种子。
+

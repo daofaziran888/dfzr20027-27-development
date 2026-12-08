@@ -29,4 +29,50 @@
   </div>
   <div id="items"></div>
 </section>
+<section id="recording-section" data-testid="desk-recording-section">
+  <div class="controls">
+    <h2>通报录音续交</h2>
+    <button id="rec-refresh" class="secondary" type="button">恢复重新读取</button>
+  </div>
+  <p class="rec-intro">按通报号接收短复核录音；文字观察与音频回执分别持久化，锁屏恢复或重进后可从原接收编号续交，并与值班安排的实际接收对账。</p>
+  <div class="rec-notice-row">
+    <label class="rec-notice-label"
+      >通报号<input id="rec-notice" value="208" maxlength="40" autocomplete="off" placeholder="例如 208 / 通报208"
+    /></label>
+    <button id="rec-read" type="button">按通报号回读文字</button>
+  </div>
+  <div id="rec-text" class="rec-text-box" data-testid="desk-text-readback"></div>
+
+  <details open>
+    <summary>登记 / 续交一段短录音</summary>
+    <div class="rec-form">
+      <label
+        >录音名称<input id="rec-name" maxlength="120" placeholder="例如：208 复核录音（16秒）"
+      /></label>
+      <div class="rec-grid">
+        <label>时长（秒）<input id="rec-duration" type="number" min="0" step="1" inputmode="numeric" placeholder="16" /></label>
+        <label class="rec-check"><input id="rec-complete" type="checkbox" checked /> 已录完（完整）</label>
+      </div>
+      <label
+        >音频指纹（同一段真录音重传填相同值，即沿用原接收编号）<input
+          id="rec-fingerprint"
+          maxlength="200"
+          placeholder="留空则按文件/时长组合识别"
+      /></label>
+      <label>音频文件（可选，选择后自动读取时长）<input id="rec-file" type="file" accept="audio/*" /></label>
+      <div class="controls">
+        <button id="rec-record" class="secondary" type="button">开始录音</button>
+        <small id="rec-record-state"></small>
+      </div>
+      <p><button id="rec-submit" type="button">接收录音续交回执</button></p>
+    </div>
+  </details>
+
+  <div class="rec-pending-line">仍未交回 / 未办结回执：<strong id="rec-pending-count">0</strong> 份（恢复前台自动刷新）</div>
+  <div id="rec-receipts" class="rec-receipt-list" data-testid="desk-receipt-list"></div>
+  <p class="rec-duty-link">
+    值班核对与确认请在值班台完成：
+    <a href="/duty">值班安排</a> · <a href="/recording?notice=208&receipt=LY-208-01">打开录音续交回执（208）</a>
+  </p>
+</section>
 </main><script type="module" src="./main.js"></script></body></html>

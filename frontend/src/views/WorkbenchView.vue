@@ -15,6 +15,21 @@
       </div>
     </header>
 
+    <section v-if="meta.key === 'duty'" class="duty-recording-entry" data-testid="duty-recording-entry">
+      <div class="duty-recording-text">
+        <h3>录音续交回执 · 通报 208</h3>
+        <p>
+          手机现场核查 208 通报的文字风险结论已送出；一段 16 秒复核录音补交后遇锁屏恢复，
+          接班值班岗已领取「按事后证据再查」工作，同一段录音再次续交存在冲突。
+          打开回执核对：完整音频可作为当前复核补证（原文字结论不改），或转下一轮单独复勘等待实际经办人签收；
+          旧手机未录完片段不得参与正式复勘。
+        </p>
+      </div>
+      <RouterLink class="btn primary duty-recording-open" data-testid="open-recording-receipt" :to="`/recording?notice=208&receipt=LY-208-01`">
+        打开录音续交回执（208）
+      </RouterLink>
+    </section>
+
     <div class="stat-row">
       <article v-for="item in stats" :key="item.label" class="stat-card">
         <span class="stat-label">{{ item.label }}</span>
@@ -192,3 +207,37 @@ async function reload() {
 
 onMounted(reload)
 </script>
+
+<style scoped>
+.duty-recording-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: linear-gradient(120deg, #eef6f0, #f7faf5);
+  border: 1px solid #9fc3b2;
+  border-left: 5px solid #175849;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 4px 0 14px;
+}
+.duty-recording-text h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  color: #163e32;
+}
+.duty-recording-text p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #3d554b;
+  max-width: 820px;
+}
+.duty-recording-open {
+  text-decoration: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}
+</style>
